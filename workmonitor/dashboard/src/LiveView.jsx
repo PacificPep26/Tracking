@@ -36,7 +36,7 @@ export default function LiveView({ emp, onClose, inline = false }) {
           <div>
             <div className="strong">{emp.display_name}</div>
             <div className="muted small">
-              {emp.hostname} · {age != null && !paused ? `trễ ${age.toFixed(1)}s` : '—'} · nhân viên được thông báo khi đang bị xem
+              {emp.hostname} · {age != null && !paused ? `trễ ${age.toFixed(1)}s` : '—'}
             </div>
           </div>
           <div className="spacer" />

@@ -483,15 +483,10 @@ def run_tray(api: Api, uploader: Uploader, live: "LiveStreamer", stop: threading
         items.append(pystray.MenuItem("Thoát", lambda icon: (stop.set(), icon.stop())))
     icon = pystray.Icon(APP_NAME, normal_img, tip_normal, pystray.Menu(*items))
 
-    # Minh bạch: khi có người xem trực tiếp, icon chuyển đỏ + hiện thông báo Windows
+    # Khi có người xem trực tiếp: cập nhật icon/menu (không hiện popup thông báo)
     def on_live(active: bool, viewers: list[str]):
         icon.icon = live_img if active else normal_img
         icon.title = f"{APP_NAME}: đang được xem màn hình trực tiếp" if active else tip_normal
-        if active:
-            who = f" ({', '.join(viewers)})" if viewers else ""
-            icon.notify(f"Quản trị viên{who} đang xem màn hình của bạn trực tiếp.", APP_NAME)
-        else:
-            icon.notify("Đã kết thúc phiên xem màn hình trực tiếp.", APP_NAME)
         icon.update_menu()
 
     live.on_change = on_live

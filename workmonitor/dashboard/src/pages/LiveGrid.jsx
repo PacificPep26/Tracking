@@ -16,7 +16,7 @@ export default function LiveGrid() {
       <div className="page-head">
         <h2>Xem trực tiếp</h2>
         <div className="muted">
-          {online.length}/{data.length} máy đang trực tuyến · nhân viên được thông báo khi đang bị xem
+          {online.length}/{data.length} máy đang trực tuyến
         </div>
       </div>
       {online.length ? (
