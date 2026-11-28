@@ -43,6 +43,8 @@ if ($Silent) {
 }
 
 $cfg | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $dest "config.json")
+# Ghi truc tiep vao Registry Windows de dam bao 100% tu khoi dong cung Windows
+Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "WorkMonitor" -Value "`"$dest\WorkMonitorAgent.exe`"" -Force
 & (Join-Path $dest "WorkMonitorAgent.exe") --install
 Start-Process (Join-Path $dest "WorkMonitorAgent.exe")
 
