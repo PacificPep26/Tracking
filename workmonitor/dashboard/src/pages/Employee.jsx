@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, downloadFile, qs } from '../api'
-import { CatTag, Kpi, Legend, Loading, SplitBar, useAsync } from '../components'
+import { CatTag, Kpi, Legend, Loading, SplitBar, SvgIcon, useAsync } from '../components'
 import LiveView from '../LiveView'
 import Processes from '../Processes'
 import { CAT, fmtDateTime, fmtDur, fmtTime, presetRange, timeAgo, tzOffset } from '../util'
@@ -55,8 +55,9 @@ export default function EmployeePage({ id, preset }) {
           </div>
           <div className="spacer" />
           <div className="row" style={{ gap: 8 }}>
-            <button className="primary small" onClick={handleExportExcel} disabled={exporting}>
-              {exporting ? 'Đang xuất…' : '📥 Xuất Excel'}
+            <button className="primary small" onClick={handleExportExcel} disabled={exporting} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <SvgIcon name="download" size={14} />
+              {exporting ? 'Đang xuất…' : 'Xuất Excel'}
             </button>
             <button className="ghost small" onClick={() => setEditing(true)}>Sửa thông tin</button>
           </div>

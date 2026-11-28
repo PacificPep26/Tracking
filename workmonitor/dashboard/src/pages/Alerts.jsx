@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
-import { Loading, useAsync } from '../components'
+import { Loading, SvgIcon, useAsync } from '../components'
 import { fmtDateTime } from '../util'
 
 const SEV_BADGE = {
@@ -110,9 +110,9 @@ export default function AlertsPage() {
             <div className="row wrap" style={{ gap: 8 }}>
               <select value={sevFilter} onChange={(e) => setSevFilter(e.target.value)}>
                 <option value="all">Tất cả mức độ</option>
-                <option value="high">🔴 Nghiêm trọng</option>
-                <option value="medium">🟠 Trung bình</option>
-                <option value="low">🟡 Thấp</option>
+                <option value="high">Nghiêm trọng (High)</option>
+                <option value="medium">Trung bình (Medium)</option>
+                <option value="low">Thấp (Low)</option>
               </select>
               <input
                 placeholder="Tìm nhân viên, mục tiêu, quy tắc…"
@@ -179,9 +179,17 @@ export default function AlertsPage() {
                         {a.detail || '—'}
                       </td>
                       <td>
-                        <div className="row" style={{ gap: 4 }}>
-                          {a.sent_telegram && <span title="Đã gửi qua Telegram">📱 Telegram</span>}
-                          {a.sent_email && <span title="Đã gửi qua Email">✉️ Email</span>}
+                        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                          {a.sent_telegram && (
+                            <span className="row" style={{ gap: 4, alignItems: 'center' }} title="Đã gửi qua Telegram">
+                              <SvgIcon name="send" size={13} /> Telegram
+                            </span>
+                          )}
+                          {a.sent_email && (
+                            <span className="row" style={{ gap: 4, alignItems: 'center' }} title="Đã gửi qua Email">
+                              <SvgIcon name="mail" size={13} /> Email
+                            </span>
+                          )}
                           {!a.sent_telegram && !a.sent_email && <span className="muted">—</span>}
                         </div>
                       </td>
@@ -247,9 +255,9 @@ export default function AlertsPage() {
                   value={ruleForm.severity}
                   onChange={(e) => setRuleForm({ ...ruleForm, severity: e.target.value })}
                 >
-                  <option value="high">🔴 Nghiêm trọng</option>
-                  <option value="medium">🟠 Trung bình</option>
-                  <option value="low">🟡 Thấp</option>
+                  <option value="high">Nghiêm trọng (High)</option>
+                  <option value="medium">Trung bình (Medium)</option>
+                  <option value="low">Thấp (Low)</option>
                 </select>
               </label>
             </div>
@@ -325,9 +333,17 @@ export default function AlertsPage() {
                         </span>
                       </td>
                       <td>
-                        <span className="small">
-                          {r.notify_telegram && '📱 Telegram '}
-                          {r.notify_email && '✉️ Email'}
+                        <span className="row wrap small" style={{ gap: 8, alignItems: 'center' }}>
+                          {r.notify_telegram && (
+                            <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+                              <SvgIcon name="send" size={13} /> Telegram
+                            </span>
+                          )}
+                          {r.notify_email && (
+                            <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+                              <SvgIcon name="mail" size={13} /> Email
+                            </span>
+                          )}
                           {!r.notify_telegram && !r.notify_email && '—'}
                         </span>
                       </td>

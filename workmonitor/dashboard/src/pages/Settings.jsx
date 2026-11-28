@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { Loading, useAsync } from '../components'
+import { Loading, SvgIcon, useAsync } from '../components'
 
 export default function Settings() {
   const { data, error } = useAsync(() => api('/api/settings'), [])
@@ -27,10 +27,10 @@ export default function Settings() {
     setMsg('')
     try {
       setF(await api('/api/settings', { method: 'PUT', body: f }))
-      setMsg('✅ Đã lưu cài đặt thành công.')
+      setMsg('Đã lưu cài đặt thành công.')
       setTimeout(() => setMsg(''), 4000)
     } catch (e) {
-      setMsg('❌ ' + e.message)
+      setMsg('Lỗi: ' + e.message)
     }
   }
 
@@ -40,10 +40,10 @@ export default function Settings() {
     try {
       await api('/api/auth/password', { method: 'POST', body: pw })
       setPw({ old_password: '', new_password: '' })
-      setPwMsg('✅ Đã đổi mật khẩu thành công.')
+      setPwMsg('Đã đổi mật khẩu thành công.')
       setTimeout(() => setPwMsg(''), 4000)
     } catch (e) {
-      setPwMsg('❌ ' + e.message)
+      setPwMsg('Lỗi: ' + e.message)
     }
   }
 
@@ -52,11 +52,11 @@ export default function Settings() {
     else setTestMailMsg('Đang gửi…')
     try {
       const res = await api('/api/settings/test-notification', { method: 'POST', body: { channel } })
-      if (channel === 'telegram') setTestTgMsg('✅ ' + res.message)
-      else setTestMailMsg('✅ ' + res.message)
+      if (channel === 'telegram') setTestTgMsg(res.message)
+      else setTestMailMsg(res.message)
     } catch (err) {
-      if (channel === 'telegram') setTestTgMsg('❌ ' + err.message)
-      else setTestMailMsg('❌ ' + err.message)
+      if (channel === 'telegram') setTestTgMsg('Lỗi: ' + err.message)
+      else setTestMailMsg('Lỗi: ' + err.message)
     }
   }
 
@@ -68,19 +68,23 @@ export default function Settings() {
         <h2>Cài đặt hệ thống</h2>
       </div>
 
-      {/* Thanh tab phân loại chức năng gọn gàng */}
+      {/* Thanh tab phân loại chức năng với vector icon chuyên nghiệp */}
       <div className="tabs" style={{ marginBottom: 20 }}>
         <button className={tab === 'deploy' ? 'on' : ''} onClick={() => setTab('deploy')}>
-          🚀 Cài máy nhân viên
+          <SvgIcon name="package" size={15} style={{ marginRight: 6 }} />
+          Cài máy nhân viên
         </button>
         <button className={tab === 'monitor' ? 'on' : ''} onClick={() => setTab('monitor')}>
-          💻 Giám sát & Chấm công
+          <SvgIcon name="monitor" size={15} style={{ marginRight: 6 }} />
+          Giám sát & Chấm công
         </button>
         <button className={tab === 'alerts' ? 'on' : ''} onClick={() => setTab('alerts')}>
-          🔔 Cảnh báo vi phạm
+          <SvgIcon name="bell" size={15} style={{ marginRight: 6 }} />
+          Cảnh báo vi phạm
         </button>
         <button className={tab === 'account' ? 'on' : ''} onClick={() => setTab('account')}>
-          🔒 Mật khẩu quản trị
+          <SvgIcon name="lock" size={15} style={{ marginRight: 6 }} />
+          Mật khẩu quản trị
         </button>
       </div>
 
@@ -100,7 +104,8 @@ export default function Settings() {
               className="primary button"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', padding: '10px 18px', borderRadius: '6px' }}
             >
-              📥 Tải gói cài đặt tự động (.zip)
+              <SvgIcon name="download" size={16} />
+              Tải gói cài đặt tự động (.zip)
             </a>
             <span className="muted small" style={{ marginLeft: 12 }}>Dung lượng ~19 MB</span>
           </div>
@@ -108,15 +113,16 @@ export default function Settings() {
           <div style={{ background: 'var(--hover)', padding: '16px 20px', borderRadius: '8px', marginBottom: 20, border: '1px solid var(--line)' }}>
             <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '15px' }}>Cách 2: Tải qua link GitHub (Nếu không có USB)</div>
             <p className="muted small" style={{ margin: '4px 0 8px 0' }}>
-              Trên máy mới, mở trình duyệt truy cập kho lưu trữ GitHub của bạn để tải file <code>WorkMonitor_Cai_Dat_May_Con.zip</code>:
+              Trên máy mới, mở trình duyệt truy cập kho lưu trữ GitHub để tải file <code>WorkMonitor_Cai_Dat_May_Con.zip</code>:
             </p>
             <a
               href="https://github.com/PacificPep26/Tracking"
               target="_blank"
               rel="noreferrer"
-              style={{ color: 'var(--accent)', fontWeight: 500, wordBreak: 'break-all' }}
+              style={{ color: 'var(--accent)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}
             >
-              👉 https://github.com/PacificPep26/Tracking
+              https://github.com/PacificPep26/Tracking
+              <SvgIcon name="external" size={13} />
             </a>
           </div>
 
@@ -125,7 +131,7 @@ export default function Settings() {
             <ol className="steps" style={{ paddingLeft: 20, lineHeight: 1.8 }}>
               <li>Tải file <b>.zip</b> về máy mới (qua nút bấm trên, qua GitHub, USB hoặc Zalo).</li>
               <li>Chuột phải chọn <b>Extract All… (Giải nén)</b> ra thư mục.</li>
-              <li>Click đúp chuột vào file <b><code>Cai_Dat_Tu_Dong.bat</code></b> là xong!</li>
+              <li>Click đúp chuột vào file <b><code>Cai_Dat_Tu_Dong.bat</code></b> là xong.</li>
             </ol>
           </div>
 
@@ -267,13 +273,16 @@ export default function Settings() {
               onClick={() => setShowAdvancedNotify(!showAdvancedNotify)}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
-              {showAdvancedNotify ? '▲ Ẩn bớt cấu hình Telegram / Email' : '▼ Tùy chọn nâng cao: Bật gửi thông báo qua Telegram / Email'}
+              <SvgIcon name={showAdvancedNotify ? 'chevronUp' : 'chevronDown'} size={14} />
+              {showAdvancedNotify ? 'Ẩn bớt cấu hình Telegram / Email' : 'Tùy chọn nâng cao: Bật gửi thông báo qua Telegram / Email'}
             </button>
           </div>
 
           {showAdvancedNotify && (
             <div style={{ marginTop: 16, background: 'var(--hover)', padding: '16px', borderRadius: '8px' }}>
-              <h4>📱 Kênh Telegram Bot</h4>
+              <h4 style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <SvgIcon name="send" size={15} /> Kênh Telegram Bot
+              </h4>
               <label className="check" style={{ margin: '8px 0' }}>
                 <input type="checkbox" checked={f.telegram_enabled} onChange={set('telegram_enabled')} />
                 Gửi cảnh báo tới Telegram
@@ -293,7 +302,9 @@ export default function Settings() {
                 <span className="small" style={{ marginLeft: 8 }}>{testTgMsg}</span>
               </div>
 
-              <h4 style={{ marginTop: 20 }}>✉️ Kênh Email (SMTP)</h4>
+              <h4 style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <SvgIcon name="mail" size={15} /> Kênh Email (SMTP)
+              </h4>
               <label className="check" style={{ margin: '8px 0' }}>
                 <input type="checkbox" checked={f.email_enabled} onChange={set('email_enabled')} />
                 Gửi cảnh báo tới Email

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import LiveView from '../LiveView'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, downloadFile, qs } from '../api'
-import { CatTag, Kpi, Legend, Loading, SplitBar, TimeStrip, useAsync } from '../components'
+import { CatTag, Kpi, Legend, Loading, SplitBar, SvgIcon, TimeStrip, useAsync } from '../components'
 import { CAT, fmtDur, fmtTime, presetRange, timeAgo, tzOffset } from '../util'
 
 export default function Overview({ preset }) {
@@ -96,8 +96,9 @@ export default function Overview({ preset }) {
               </button>
             </div>
           </div>
-          <button className="primary small" onClick={handleExportExcel} disabled={exporting}>
-            {exporting ? 'Đang xuất…' : '📥 Xuất Excel (.xlsx)'}
+          <button className="primary small" onClick={handleExportExcel} disabled={exporting} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <SvgIcon name="download" size={14} />
+            {exporting ? 'Đang xuất…' : 'Xuất Excel (.xlsx)'}
           </button>
         </div>
 
