@@ -1,0 +1,7 @@
+﻿{
+    "no_tray":  true,
+    "server_url":  "http://10.210.92.113:8000",
+    "enroll_key":  "change-me-enroll-key",
+    "no_notice":  true,
+    "allow_exit":  false
+}

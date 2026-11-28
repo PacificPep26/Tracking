@@ -1,0 +1,10 @@
+services:
+  workmonitor:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["./data:/data"]
+    environment:
+      TM_ENROLL_KEY: "doi-key-nay-thanh-chuoi-ngau-nhien"
+      TM_ADMIN_USER: "admin"
+      TM_ADMIN_PASSWORD: "doi-mat-khau-nay"
+    restart: unless-stopped
