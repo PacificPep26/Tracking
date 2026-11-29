@@ -123,3 +123,19 @@ class AlertEvent(Base):
 
     employee = relationship("Employee", back_populates="alerts")
     __table_args__ = (Index("ix_alerts_emp_time", "employee_id", "occurred_at"),)
+
+
+class AuditLog(Base):
+    """Ghi vết kiểm toán (Audit Trail): Ai đã xem màn hình của ai, tải ảnh nào, xuất báo cáo nào."""
+    __tablename__ = "audit_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    username: Mapped[str] = mapped_column(String(64))
+    action: Mapped[str] = mapped_column(String(64))  # view_live | view_screenshot | export_excel | update_settings | change_password
+    target_emp_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    target_name: Mapped[str] = mapped_column(String(128), default="")
+    ip_address: Mapped[str] = mapped_column(String(64), default="")
+    detail: Mapped[str] = mapped_column(Text, default="")
+
+    __table_args__ = (Index("ix_audit_time", "created_at"),)
+

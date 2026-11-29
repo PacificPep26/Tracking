@@ -1,7 +1,7 @@
 """API cho dashboard quản trị."""
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session, joinedload
 
@@ -10,11 +10,29 @@ from ..config import ENROLL_KEY, SCREENSHOT_DIR
 from ..db import get_db
 import json
 
-from ..models import Admin, AlertEvent, AlertRule, CategoryRule, Employee, ProcessSnapshot, Screenshot, utcnow
+from ..models import Admin, AlertEvent, AlertRule, AuditLog, CategoryRule, Employee, ProcessSnapshot, Screenshot, utcnow
 from ..schemas import AlertRuleIn, EmployeeUpdate, LoginIn, PasswordIn, RuleIn, TestNotificationIn
 from ..security import create_admin_jwt, hash_password, require_admin, verify_password
 
 router = APIRouter(prefix="/api", tags=["admin"])
+
+
+def log_audit(db: Session, username: str, action: str, target_emp_id: int | None = None,
+              target_name: str = "", ip_address: str = "", detail: str = ""):
+    try:
+        entry = AuditLog(
+            username=username,
+            action=action,
+            target_emp_id=target_emp_id,
+            target_name=target_name,
+            ip_address=ip_address,
+            detail=detail
+        )
+        db.add(entry)
+        db.commit()
+    except Exception:
+        pass
+
 
 
 def _range(start: datetime | None, end: datetime | None) -> tuple[datetime, datetime]:
@@ -44,12 +62,13 @@ def me(admin: Admin = Depends(require_admin)):
 
 
 @router.post("/auth/password")
-def change_password(body: PasswordIn, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
+def change_password(request: Request, body: PasswordIn, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
     if not verify_password(body.old_password, admin.password_hash):
         raise HTTPException(400, "Mật khẩu cũ không đúng")
     admin.password_hash = hash_password(body.new_password)
     db.merge(admin)
     db.commit()
+    log_audit(db, admin.username, "change_password", ip_address=request.client.host if request.client else "", detail="Đã đổi mật khẩu quản trị thành công")
     return {"ok": True}
 
 
@@ -87,17 +106,20 @@ def report_attendance(
 
 @router.get("/reports/export/attendance")
 def export_attendance(
+    request: Request,
     start: datetime | None = None,
     end: datetime | None = None,
     tz_offset: int = Query(420, ge=-840, le=840, description="Phút lệch so với UTC, VD +420 cho GMT+7"),
     employee_id: int | None = None,
-    _: Admin = Depends(require_admin),
+    admin: Admin = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     s, e = _range(start, end)
     excel_bytes = attendance.export_attendance_excel(db, s, e, tz_offset, employee_id)
     now_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"Bao_cao_cham_cong_{now_str}.xlsx"
+    ip = request.client.host if request.client else ""
+    log_audit(db, admin.username, "export_attendance", target_emp_id=employee_id, ip_address=ip, detail=f"Xuất file Excel báo cáo chấm công (khoảng: {s.date()} -> {e.date()})")
     return Response(
         content=excel_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -112,7 +134,7 @@ def list_employees(_: Admin = Depends(require_admin), db: Session = Depends(get_
 
 
 @router.patch("/employees/{emp_id}")
-def update_employee(emp_id: int, body: EmployeeUpdate, _: Admin = Depends(require_admin),
+def update_employee(request: Request, emp_id: int, body: EmployeeUpdate, admin: Admin = Depends(require_admin),
                     db: Session = Depends(get_db)):
     emp = db.get(Employee, emp_id)
     if not emp:
@@ -120,18 +142,23 @@ def update_employee(emp_id: int, body: EmployeeUpdate, _: Admin = Depends(requir
     for k, v in body.model_dump(exclude_none=True).items():
         setattr(emp, k, v)
     db.commit()
+    ip = request.client.host if request.client else ""
+    log_audit(db, admin.username, "update_employee", target_emp_id=emp_id, target_name=emp.display_name, ip_address=ip, detail=f"Cập nhật thông tin nhân viên {emp.display_name}")
     return reports.employee_dict(emp)
 
 
 @router.delete("/employees/{emp_id}")
-def delete_employee(emp_id: int, _: Admin = Depends(require_admin), db: Session = Depends(get_db)):
+def delete_employee(request: Request, emp_id: int, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
     emp = db.get(Employee, emp_id)
     if not emp:
         raise HTTPException(404)
+    name = emp.display_name
     for shot in emp.screenshots:
         (SCREENSHOT_DIR / shot.path).unlink(missing_ok=True)
     db.delete(emp)
     db.commit()
+    ip = request.client.host if request.client else ""
+    log_audit(db, admin.username, "delete_employee", target_emp_id=emp_id, target_name=name, ip_address=ip, detail=f"Xoá nhân viên {name} khỏi hệ thống")
     return {"ok": True}
 
 
@@ -155,10 +182,19 @@ def list_screenshots(employee_id: int, start: datetime | None = None, end: datet
 
 
 @router.get("/screenshots/{shot_id}/image")
-def screenshot_image(shot_id: int, _: Admin = Depends(require_admin), db: Session = Depends(get_db)):
+def screenshot_image(request: Request, shot_id: int, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
     shot = db.get(Screenshot, shot_id)
     if not shot:
         raise HTTPException(404)
+    emp = db.get(Employee, shot.employee_id)
+    emp_name = emp.display_name if emp else f"ID {shot.employee_id}"
+    ip = request.client.host if request.client else ""
+    log_audit(
+        db, admin.username, "view_screenshot",
+        target_emp_id=shot.employee_id, target_name=emp_name,
+        ip_address=ip,
+        detail=f"Xem ảnh màn hình nhân viên {emp_name} lúc {shot.taken_at.strftime('%Y-%m-%d %H:%M:%S')} (Ứng dụng: {shot.app})"
+    )
     path = (SCREENSHOT_DIR / shot.path).resolve()
     if SCREENSHOT_DIR.resolve() not in path.parents or not path.exists():
         raise HTTPException(404)
@@ -209,8 +245,10 @@ def get_settings(_: Admin = Depends(require_admin), db: Session = Depends(get_db
 
 
 @router.put("/settings")
-def put_settings(body: dict, _: Admin = Depends(require_admin), db: Session = Depends(get_db)):
+def put_settings(request: Request, body: dict, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
     settings_store.update(db, body)
+    ip = request.client.host if request.client else ""
+    log_audit(db, admin.username, "update_settings", ip_address=ip, detail="Cập nhật cài đặt hệ thống")
     return {**settings_store.get_masked(db), "enroll_key": ENROLL_KEY}
 
 
@@ -384,3 +422,34 @@ def test_notification(body: TestNotificationIn, _: Admin = Depends(require_admin
         if not ok:
             raise HTTPException(502, "Gửi email thất bại. Vui lòng kiểm tra lại cấu hình SMTP.")
         return {"ok": True, "message": f"Đã gửi email test tới {to_addr} thành công"}
+
+
+# ---------- audit logs ----------
+@router.get("/audit-logs")
+def list_audit_logs(
+    limit: int = Query(100, ge=1, le=500),
+    action: str | None = None,
+    username: str | None = None,
+    admin: Admin = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(AuditLog)
+    if action and action != "all":
+        q = q.filter(AuditLog.action == action)
+    if username and username != "all":
+        q = q.filter(AuditLog.username == username)
+    logs = q.order_by(AuditLog.created_at.desc()).limit(limit).all()
+    return [
+        {
+            "id": l.id,
+            "created_at": l.created_at.isoformat(),
+            "username": l.username,
+            "action": l.action,
+            "target_emp_id": l.target_emp_id,
+            "target_name": l.target_name,
+            "ip_address": l.ip_address,
+            "detail": l.detail,
+        }
+        for l in logs
+    ]
+

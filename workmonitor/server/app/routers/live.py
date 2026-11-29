@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Admin, Employee
+from ..models import Admin, AuditLog, Employee
 from ..reports import is_online
 from ..security import require_admin, require_agent
 
@@ -76,13 +76,26 @@ def _get_emp(db: Session, emp_id: int) -> Employee:
 
 
 @router.post("/api/live/{emp_id}/start")
-def live_start(emp_id: int, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
+def live_start(request: Request, emp_id: int, admin: Admin = Depends(require_admin), db: Session = Depends(get_db)):
     emp = _get_emp(db, emp_id)
     with _lock:
         s = _sessions.setdefault(emp_id, {"expires": 0, "viewers": set()})
         s["expires"] = time.time() + LIVE_TTL
         s["viewers"].add(admin.username)
     log.info("Admin '%s' bắt đầu xem trực tiếp màn hình %s", admin.username, emp.display_name)
+    try:
+        ip = request.client.host if request.client else ""
+        db.add(AuditLog(
+            username=admin.username,
+            action="view_live",
+            target_emp_id=emp.id,
+            target_name=emp.display_name,
+            ip_address=ip,
+            detail=f"Bắt đầu xem trực tiếp màn hình nhân viên {emp.display_name} ({emp.os_user}@{emp.hostname})"
+        ))
+        db.commit()
+    except Exception:
+        pass
     return {"ok": True, "online": is_online(emp)}
 
 

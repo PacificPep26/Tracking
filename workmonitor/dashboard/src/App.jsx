@@ -6,6 +6,7 @@ import EmployeePage from './pages/Employee'
 import LiveGrid from './pages/LiveGrid'
 import AlertsPage from './pages/Alerts'
 import Rules from './pages/Rules'
+import AuditLogs from './pages/AuditLogs'
 import Settings from './pages/Settings'
 import { PRESETS } from './util'
 
@@ -55,6 +56,7 @@ export default function App() {
     ['#/live', 'Trực tiếp', 'live'],
     ['#/alerts', 'Cảnh báo', 'alert'],
     ['#/rules', 'Phân loại', 'rules'],
+    ['#/audit', 'Kiểm toán', 'audit'],
     ['#/settings', 'Cài đặt', 'settings'],
   ]
 
@@ -108,6 +110,7 @@ export default function App() {
             : route === '/live' ? <LiveGrid />
             : route === '/alerts' ? <AlertsPage />
             : route === '/rules' ? <Rules />
+            : route === '/audit' ? <AuditLogs />
             : route === '/settings' ? <Settings />
             : <Overview preset={preset} />}
         </main>
@@ -121,6 +124,7 @@ const ICONS = {
   live: 'M3 4h18v12H3zM8 20h8M12 16v4',
   alert: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
   rules: 'M4 4h7l9 9-7 7-9-9zM8 8h.01',
+  audit: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z',
 }
 

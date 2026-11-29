@@ -9,3 +9,4 @@
 **/.venv-build/
 *.log
 **/*.log
+cloudflared.exe
